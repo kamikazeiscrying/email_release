@@ -1,0 +1,92 @@
+{
+  "bsonType": "object",
+  "required": ["user_id", "user_email"],
+  "permission": {
+    "read": "auth.uid == doc.user_id",
+    "create": "auth != null",
+    "update": "auth.uid == doc.user_id",
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成",
+      "bsonType": "string"
+    },
+    "user_id": {
+      "description": "用户唯一标识，关联uni-id-users表",
+      "bsonType": "string",
+      "foreignKey": "uni-id-users._id"
+    },
+    "user_email": {
+      "description": "用户邮箱(冗余存储，方便查询)",
+      "bsonType": "string",
+      "format": "email",
+      "trim": "both"
+    },
+    "recently_deleted": {
+      "description": "最近删除的邮件ID数组(回收站功能)",
+      "bsonType": "array",
+      "items": {
+        "bsonType": "string",
+        "description": "被删除邮件的_id",
+        "foreignKey": "email._id"
+      },
+      "defaultValue": [],
+      "maxItems": 1000
+    },
+    "permanently_deleted": {
+      "description": "彻底删除的邮件ID数组(审计记录)",
+      "bsonType": "array",
+      "items": {
+        "bsonType": "string",
+        "description": "被彻底删除邮件的_id",
+        "foreignKey": "email._id"
+      },
+      "defaultValue": []
+    },
+    "recent_deletion_expire": {
+      "description": "最近删除项的自动清理时间(30天后自动彻底删除)",
+      "bsonType": "timestamp",
+      "defaultValue": {
+        "$env": "now",
+        "$add": [2592000000] // 30天的毫秒数
+      }
+    },
+    "created_at": {
+      "description": "记录创建时间",
+      "bsonType": "timestamp",
+      "defaultValue": {
+        "$env": "now"
+      }
+    },
+    "updated_at": {
+      "description": "记录更新时间",
+      "bsonType": "timestamp",
+      "defaultValue": {
+        "$env": "now"
+      }
+    }
+  },
+  "indexes": [
+    {
+      "name": "user_id_idx",
+      "key": {
+        "user_id": 1
+      }
+    },
+    {
+      "name": "email_idx",
+      "key": {
+        "user_email": 1
+      },
+      "unique": true
+    },
+    {
+      "name": "expire_idx",
+      "key": {
+        "recent_deletion_expire": 1
+      },
+      "expireAfterSeconds": 0
+    }
+  ]
+}

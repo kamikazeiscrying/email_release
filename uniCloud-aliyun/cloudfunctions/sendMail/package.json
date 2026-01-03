@@ -1,0 +1,7 @@
+{
+  "name": "sendMail",
+  "dependencies": {},
+  "extensions": {
+    "uni-cloud-jql": {}
+  }
+}
